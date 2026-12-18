@@ -16,8 +16,9 @@ private let aiBackendLogger = Logger(
 )
 
 enum AIBackend: String, CaseIterable, Identifiable {
-    case applePCC
+    // The default, so listed first.
     case yubiCloud
+    case applePCC
     case openAI
     // Keeps its original raw value so existing saved selections still load.
     case claudeOpus = "claudeFable"
@@ -42,9 +43,9 @@ enum AIBackend: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .applePCC:
-            return "private and free, with a daily limit"
+            return "lowest quality, doesn't work in the keyboard"
         case .yubiCloud:
-            return "private and free, works in the keyboard"
+            return "private and free, with a daily limit"
         case .openAI:
             return "fast, lower cost"
         case .claudeOpus:
@@ -71,6 +72,8 @@ enum AIBackend: String, CaseIterable, Identifiable {
 enum AIBackendSettings {
     private static let backendKey = "YubiAIBackend"
     private static let openAIUltrafastKey = "YubiOpenAIUltrafast"
+    private static let defaultMovedToYubiCloudKey = "YubiDefaultBackendMovedToYubiCloud"
+    private static let offeredYubiCloudSwitchKey = "YubiOfferedYubiCloudSwitch"
     private static let legacyOpenAIAPIKeyKey = "YubiOpenAIAPIKey"
     private static let legacyClaudeAPIKeyKey = "YubiClaudeAPIKey"
 
@@ -90,21 +93,43 @@ enum AIBackendSettings {
         }
     }
 
-    /// With nothing chosen: OpenAI if its key was already entered, then Apple's where
-    /// it runs, then Claude if its key was entered, then the free backend.
+    /// With nothing chosen: Yubi Private Cloud, the free backend.
     private static var defaultBackend: AIBackend {
         // OpenAI used to be the default and wasn't saved until the user picked another
         // backend, so an OpenAI key with no saved choice means they're already using OpenAI.
-        if !openAIAPIKey.isEmpty {
-            return .openAI
+        openAIAPIKey.isEmpty ? .yubiCloud : .openAI
+    }
+
+    /// Apple Private Cloud Compute was the default after OpenAI and, like it, wasn't saved
+    /// until the user picked another backend. Run once, when Yubi first opens after the
+    /// default moved to Yubi Private Cloud: someone already set up who was on that unsaved
+    /// default keeps it, saved now, so they are asked whether to switch rather than moved.
+    static func keepFormerDefaultForExistingInstall(hasCompletedOnboarding: Bool) {
+        guard !userDefaults.bool(forKey: defaultMovedToYubiCloudKey) else {
+            return
         }
-        if AIBackend.applePCC.isAvailable {
-            return .applePCC
+        userDefaults.set(true, forKey: defaultMovedToYubiCloudKey)
+
+        guard hasCompletedOnboarding,
+              userDefaults.string(forKey: backendKey) == nil,
+              AIBackend.applePCC.isAvailable,
+              openAIAPIKey.isEmpty
+        else {
+            return
         }
-        if !claudeAPIKey.isEmpty {
-            return .claudeOpus
+
+        userDefaults.set(AIBackend.applePCC.rawValue, forKey: backendKey)
+    }
+
+    /// Whether someone on Apple Private Cloud Compute was already asked to switch to
+    /// Yubi Private Cloud. They're asked once.
+    static var hasOfferedYubiCloudSwitch: Bool {
+        get {
+            userDefaults.bool(forKey: offeredYubiCloudSwitchKey)
         }
-        return .yubiCloud
+        set {
+            userDefaults.set(newValue, forKey: offeredYubiCloudSwitchKey)
+        }
     }
 
     static var openAIUltrafastEnabled: Bool {

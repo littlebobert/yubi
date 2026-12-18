@@ -82,6 +82,8 @@ struct ContentView: View {
     @State private var yubiCloudDailyLimit = ContentView.currentYubiCloudDailyLimit
     @State private var yubiCloudIsLimited = YubiCloud.limitedUntil() != nil
     @State private var isTurningOnYubiCloud = false
+    @State private var didTryTurningOnYubiCloud = false
+    @State private var showsYubiCloudSwitchPrompt = false
     @State private var yubiCloudMessage: String?
     @State private var didCopyShortcutPrompt = false
     @State private var shortcutStatusMessage: String?
@@ -123,6 +125,16 @@ struct ContentView: View {
         }
         .onAppear {
             beginDestinationResolution()
+            refreshYubiCloud()
+        }
+        .alert(AppCopy.yubiCloudSwitchTitle, isPresented: $showsYubiCloudSwitchPrompt) {
+            Button(AppCopy.yubiCloudSwitchConfirm) {
+                selectedTab = .setup
+                selectedAIBackend = .yubiCloud
+            }
+            Button(AppCopy.yubiCloudSwitchDecline, role: .cancel) {}
+        } message: {
+            Text(AppCopy.yubiCloudSwitchBody)
         }
         .onChange(of: selectedTab) { _, newTab in
             selectedTabValue = newTab.rawValue
@@ -145,6 +157,9 @@ struct ContentView: View {
             yubiCloudMessage = nil
             refreshYubiCloudState()
             YubiCloud.warmIfSelected()
+            // Choosing it is asking for it, whatever an earlier try came to.
+            didTryTurningOnYubiCloud = false
+            turnOnYubiCloudIfNeeded()
         }
         .onChange(of: openAIAPIKey) { _, newKey in
             AIBackendSettings.openAIAPIKey = newKey
@@ -233,7 +248,24 @@ struct ContentView: View {
                 return
             }
             ResumeCoverController.shared.hide()
+            offerYubiCloudSwitchIfNeeded()
         }
+    }
+
+    /// Once, to someone using Apple Private Cloud Compute: an offer to move to Yubi
+    /// Private Cloud. Not on top of an analysis the Action Button just started.
+    private func offerYubiCloudSwitchIfNeeded() {
+        guard hasCompletedOnboarding,
+              analysisStatus.phase != .running,
+              selectedAIBackend == .applePCC,
+              !AIBackendSettings.hasOfferedYubiCloudSwitch,
+              YubiCloud.isSetUp || YubiCloudInstall.isSupported
+        else {
+            return
+        }
+
+        AIBackendSettings.hasOfferedYubiCloudSwitch = true
+        showsYubiCloudSwitchPrompt = true
     }
 
     private var mainTabs: some View {
@@ -622,15 +654,33 @@ struct ContentView: View {
         yubiCloudIsLimited = YubiCloud.limitedUntil() != nil
     }
 
-    /// When Yubi opens: a token that is nearly over is renewed, and the enclave is
-    /// verified ahead of the first request.
+    /// When Yubi opens: a token that is nearly over is renewed, Yubi Private Cloud is
+    /// turned on if it's the backend in use, and the enclave is verified ahead of the
+    /// first request.
     private func refreshYubiCloud() {
         refreshYubiCloudState()
         Task {
             await YubiCloudInstall.renewIfNeeded()
             refreshYubiCloudState()
             YubiCloud.warmIfSelected()
+            turnOnYubiCloudIfNeeded()
         }
+    }
+
+    /// Yubi Private Cloud is the default, so it is turned on without being asked: once
+    /// each launch, and when it's chosen. The button stays for another try.
+    private func turnOnYubiCloudIfNeeded() {
+        guard selectedAIBackend == .yubiCloud,
+              !YubiCloud.isSetUp,
+              YubiCloudInstall.isSupported,
+              !isTurningOnYubiCloud,
+              !didTryTurningOnYubiCloud
+        else {
+            return
+        }
+
+        didTryTurningOnYubiCloud = true
+        turnOnYubiCloud()
     }
 
     private func turnOnYubiCloud() {
@@ -1601,27 +1651,27 @@ private enum AppCopy {
         case .applePCC:
             if !backend.isAvailable {
                 return localized(
-                    en: "private and free, requires iOS 27",
-                    ja: "プライベートで無料、iOS 27が必要",
-                    zhHans: "私密且免费，需要 iOS 27",
-                    zhHant: "私密且免費，需要 iOS 27",
-                    ko: "비공개이며 무료, iOS 27 필요"
+                    en: "lowest quality, requires iOS 27",
+                    ja: "品質は最も低い、iOS 27が必要",
+                    zhHans: "质量最低，需要 iOS 27",
+                    zhHant: "品質最低，需要 iOS 27",
+                    ko: "품질이 가장 낮음, iOS 27 필요"
                 )
             }
+            return localized(
+                en: "lowest quality, doesn't work in the keyboard",
+                ja: "品質は最も低い、キーボードでは使えません",
+                zhHans: "质量最低，无法在键盘中使用",
+                zhHant: "品質最低，無法在鍵盤中使用",
+                ko: "품질이 가장 낮음, 키보드에서는 사용 불가"
+            )
+        case .yubiCloud:
             return localized(
                 en: "private and free, with a daily limit",
                 ja: "プライベートで無料、1日の上限あり",
                 zhHans: "私密且免费，每日有用量上限",
                 zhHant: "私密且免費，每日有用量上限",
                 ko: "비공개이며 무료, 일일 사용 한도 있음"
-            )
-        case .yubiCloud:
-            return localized(
-                en: "private and free, works in the keyboard",
-                ja: "プライベートで無料、キーボードでも使えます",
-                zhHans: "私密且免费，键盘中也可使用",
-                zhHant: "私密且免費，鍵盤中也可使用",
-                ko: "비공개이며 무료, 키보드에서도 사용 가능"
             )
         case .openAI:
             return localized(
@@ -1650,6 +1700,34 @@ private enum AppCopy {
             zhHant: "你的 iPhone 會加密要翻譯的內容，並將其傳送到由 Tinfoil 營運的私有硬體安全區。其設計讓 Tinfoil 和 Yubi 的伺服器都無法讀取內容。免費，每日有用量上限。",
             ko: "iPhone이 번역할 내용을 암호화하여 Tinfoil이 운영하는 비공개 하드웨어 엔클레이브로 보냅니다. Tinfoil도 Yubi 서버도 내용을 읽을 수 없도록 설계되어 있습니다. 무료이며 일일 사용 한도가 있습니다."
         )
+    }
+
+    static var yubiCloudSwitchTitle: String {
+        localized(
+            en: "Switch to Yubi Private Cloud?",
+            ja: "Yubi Private Cloudに切り替えますか？",
+            zhHans: "切换到 Yubi Private Cloud？",
+            zhHant: "切換到 Yubi Private Cloud？",
+            ko: "Yubi Private Cloud로 전환할까요?"
+        )
+    }
+
+    static var yubiCloudSwitchBody: String {
+        localized(
+            en: "Yubi Private Cloud translates better than Apple Private Cloud Compute and also works in the keyboard. It's private and free, with a daily limit.",
+            ja: "Yubi Private CloudはApple Private Cloud Computeより翻訳の品質が高く、キーボードでも使えます。プライベートで無料、1日の上限があります。",
+            zhHans: "Yubi Private Cloud 的翻译质量高于 Apple 私有云计算，并且可在键盘中使用。私密且免费，每日有用量上限。",
+            zhHant: "Yubi Private Cloud 的翻譯品質高於 Apple 私有雲端運算，並且可在鍵盤中使用。私密且免費，每日有用量上限。",
+            ko: "Yubi Private Cloud는 Apple 프라이빗 클라우드 컴퓨트보다 번역 품질이 높고 키보드에서도 사용할 수 있습니다. 비공개이며 무료이고, 일일 사용 한도가 있습니다."
+        )
+    }
+
+    static var yubiCloudSwitchConfirm: String {
+        localized(en: "Switch", ja: "切り替える", zhHans: "切换", zhHant: "切換", ko: "전환")
+    }
+
+    static var yubiCloudSwitchDecline: String {
+        localized(en: "Not Now", ja: "今はしない", zhHans: "以后再说", zhHant: "稍後再說", ko: "나중에")
     }
 
     static var yubiCloudTurnOn: String {

@@ -2,7 +2,7 @@
 
 Yubi is an iOS translation app for screenshots and selected text. It can analyze a screenshot from Shortcuts, summarize what is on screen, and translate the meaningful visible text. It also includes a lightweight keyboard extension for translating selected text in place.
 
-Yubi supports Apple Private Cloud Compute (the default, iOS 27+), OpenAI, and Claude Opus 5.5 as AI backends. Apple Private Cloud Compute is private and free with a daily limit; OpenAI and Claude use your own API key.
+Yubi supports Yubi Private Cloud (the default), Apple Private Cloud Compute (iOS 27+), OpenAI, and Claude Opus 5.5 as AI backends. Yubi Private Cloud seals requests on the iPhone for an enclave run by Tinfoil and is private and free with a daily limit; Apple Private Cloud Compute is private and free too, but lower in quality and unavailable in the keyboard; OpenAI and Claude use your own API key.
 
 ## Build And Run
 

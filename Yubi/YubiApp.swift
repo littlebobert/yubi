@@ -11,6 +11,10 @@ private let appLogger = Logger(
 @main
 struct YubiApp: App {
     init() {
+        // Before the first view reads the selected backend.
+        AIBackendSettings.keepFormerDefaultForExistingInstall(
+            hasCompletedOnboarding: UserDefaults.standard.bool(forKey: "YubiHasCompletedOnboarding")
+        )
         AppShortcutMetadataDiagnostics.logBundleState()
         ResumeCoverController.shared.start()
     }
