@@ -19,10 +19,8 @@ private let yubiCloudLogger = Logger(
 enum YubiCloud {
     static let displayName = "Yubi Private Cloud"
 
-    /// Where yubi-backend is deployed. A placeholder that resolves nowhere until it
-    /// is: set this to the deployment's own URL, never to a guessed hostname that
-    /// someone else could claim.
-    private static let productionBaseURL = URL(string: "https://yubi-backend.invalid")!
+    /// Where yubi-backend is deployed.
+    private static let productionBaseURL = URL(string: "https://yubi-backend.vercel.app")!
 
     /// DeepSeek V4.1 Flash with no reasoning: the chat model Karui already uses on
     /// Tinfoil. It reads images, so screenshots go to it as they are.

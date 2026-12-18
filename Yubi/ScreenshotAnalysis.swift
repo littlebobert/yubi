@@ -68,7 +68,7 @@ struct ScreenshotAnalysis: Codable, Equatable, Identifiable {
 
         let firstLine = lines[startIndex]
             .replacingOccurrences(
-                of: #"^\s*\#(name)(\s*\([^)]+\))?:\s*"#,
+                of: #"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?\s*\#(name)(\s*\([^)]+\))?\s*(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*"#,
                 with: "",
                 options: [.regularExpression, .caseInsensitive]
             )
@@ -84,7 +84,7 @@ struct ScreenshotAnalysis: Codable, Equatable, Identifiable {
     }
 
     private func lineStartsSection(_ line: String, named name: String) -> Bool {
-        let pattern = #"^\s*\#(name)(\s*\([^)]+\))?:\s*"#
+        let pattern = #"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?\s*\#(name)(\s*\([^)]+\))?\s*(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*"#
         return line.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
     }
 }
