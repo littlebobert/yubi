@@ -231,6 +231,14 @@ final class KeyboardViewController: UIInputViewController {
             switch backend {
             case .applePCC:
                 return KeyboardCopy.useAppForPrivateCloudCompute
+            case .yubiCloud:
+                return localized(
+                    en: "Translation encrypts selected text on your iPhone for Yubi Private Cloud.",
+                    ja: "翻訳では、選択したテキストをiPhone上で暗号化してYubi Private Cloudに送信します。",
+                    zhHans: "翻译会在你的 iPhone 上加密所选文本，然后发送到 Yubi Private Cloud。",
+                    zhHant: "翻譯會在你的 iPhone 上加密選取文字，然後傳送到 Yubi Private Cloud。",
+                    ko: "번역은 선택한 텍스트를 iPhone에서 암호화하여 Yubi Private Cloud로 보냅니다."
+                )
             case .openAI:
                 return "Translation sends selected text to OpenAI."
             case .claudeOpus:
@@ -327,6 +335,14 @@ final class KeyboardViewController: UIInputViewController {
                 zhHant: "Apple 私有雲端運算可在 Yubi App 中使用。請為鍵盤選擇其他後端。",
                 ko: "Apple 프라이빗 클라우드 컴퓨트는 Yubi 앱에서 사용할 수 있습니다. 키보드에서는 다른 백엔드를 선택하세요."
             )
+        }
+
+        static var turnOnYubiCloud: String {
+            localized(en: "Turn on Private Cloud in Yubi", ja: "YubiでPrivate Cloudをオンに", zhHans: "在 Yubi 中开启 Private Cloud", zhHant: "在 Yubi 中開啟 Private Cloud", ko: "Yubi에서 Private Cloud 켜기")
+        }
+
+        static var dailyLimitReached: String {
+            localized(en: "Daily limit reached", ja: "1日の上限に達しました", zhHans: "已达每日上限", zhHant: "已達每日上限", ko: "일일 한도 도달")
         }
 
         static var chooseAnotherBackend: String {
@@ -464,6 +480,12 @@ final class KeyboardViewController: UIInputViewController {
         configureRootView()
         renderKeyboard()
         keyFeedback.prepare()
+
+        // Verifying the enclave takes a second or so, so it starts before a translation
+        // is asked for.
+        if hasFullAccess {
+            YubiCloud.warmIfSelected()
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -1434,6 +1456,19 @@ final class KeyboardViewController: UIInputViewController {
         case .applePCC:
             // PCC is entitled on the app's App ID only, not the keyboard extension's.
             throw KeyboardTranslationError.backendUnsupportedInKeyboard
+        case .yubiCloud:
+            guard hasFullAccess else {
+                throw KeyboardTranslationError.fullAccessRequired
+            }
+
+            // The app gets the token; the keyboard only reads it.
+            guard YubiCloud.isSetUp else {
+                throw AIBackendError.yubiCloudNotSetUp
+            }
+
+            guard YubiCloud.limitedUntil() == nil else {
+                throw AIBackendError.yubiCloudLimitReached
+            }
         case .openAI:
             guard hasFullAccess else {
                 throw KeyboardTranslationError.fullAccessRequired
@@ -1469,6 +1504,10 @@ final class KeyboardViewController: UIInputViewController {
             switch aiError {
             case .missingAPIKey:
                 return KeyboardCopy.addAPIKey
+            case .yubiCloudNotSetUp:
+                return KeyboardCopy.turnOnYubiCloud
+            case .yubiCloudLimitReached:
+                return KeyboardCopy.dailyLimitReached
             default:
                 return KeyboardCopy.translationFailed
             }

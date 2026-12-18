@@ -78,6 +78,11 @@ struct ContentView: View {
     @State private var openAIAPIKey = AIBackendSettings.openAIAPIKey
     @State private var claudeAPIKey = AIBackendSettings.claudeAPIKey
     @State private var openAIUltrafastEnabled = AIBackendSettings.openAIUltrafastEnabled
+    @State private var yubiCloudIsSetUp = YubiCloud.isSetUp
+    @State private var yubiCloudDailyLimit = ContentView.currentYubiCloudDailyLimit
+    @State private var yubiCloudIsLimited = YubiCloud.limitedUntil() != nil
+    @State private var isTurningOnYubiCloud = false
+    @State private var yubiCloudMessage: String?
     @State private var didCopyShortcutPrompt = false
     @State private var shortcutStatusMessage: String?
     @State private var isAnalyzingShortcutText = false
@@ -137,6 +142,9 @@ struct ContentView: View {
         }
         .onChange(of: selectedAIBackend) { _, newBackend in
             AIBackendSettings.selectedBackend = newBackend
+            yubiCloudMessage = nil
+            refreshYubiCloudState()
+            YubiCloud.warmIfSelected()
         }
         .onChange(of: openAIAPIKey) { _, newKey in
             AIBackendSettings.openAIAPIKey = newKey
@@ -151,6 +159,7 @@ struct ContentView: View {
             switch newPhase {
             case .active:
                 beginDestinationResolution()
+                refreshYubiCloud()
             case .inactive, .background:
                 destinationResolutionTask?.cancel()
                 destinationResolutionTask = nil
@@ -544,11 +553,127 @@ struct ContentView: View {
                 }
                 .padding(12)
                 .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            } else if selectedAIBackend == .yubiCloud {
+                yubiCloudSetup
             }
 
             Text(AppCopy.aiBackendStorageNote)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var yubiCloudSetup: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(AppCopy.yubiCloudExplanation)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+            if yubiCloudIsSetUp {
+                Label(AppCopy.yubiCloudOn(dailyLimit: yubiCloudDailyLimit), systemImage: "checkmark.seal.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.green)
+
+                if yubiCloudIsLimited {
+                    Text(AppCopy.yubiCloudLimitReached)
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
+            } else if YubiCloudInstall.isSupported {
+                Button {
+                    turnOnYubiCloud()
+                } label: {
+                    HStack(spacing: 8) {
+                        if isTurningOnYubiCloud {
+                            ProgressView()
+                        }
+
+                        Text(AppCopy.yubiCloudTurnOn)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(isTurningOnYubiCloud)
+            } else {
+                Text(AppCopy.yubiCloudUnsupported)
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
+
+            if let yubiCloudMessage {
+                Text(yubiCloudMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// The daily limit to show: the token's, unless an invite, which has none, stands in.
+    private static var currentYubiCloudDailyLimit: Int? {
+        YubiCloud.inviteCode.isEmpty ? YubiCloud.token()?.dailyLimit : nil
+    }
+
+    private func refreshYubiCloudState() {
+        yubiCloudIsSetUp = YubiCloud.isSetUp
+        yubiCloudDailyLimit = Self.currentYubiCloudDailyLimit
+        yubiCloudIsLimited = YubiCloud.limitedUntil() != nil
+    }
+
+    /// When Yubi opens: a token that is nearly over is renewed, and the enclave is
+    /// verified ahead of the first request.
+    private func refreshYubiCloud() {
+        refreshYubiCloudState()
+        Task {
+            await YubiCloudInstall.renewIfNeeded()
+            refreshYubiCloudState()
+            YubiCloud.warmIfSelected()
+        }
+    }
+
+    private func turnOnYubiCloud() {
+        isTurningOnYubiCloud = true
+        yubiCloudMessage = nil
+
+        Task {
+            let result = await YubiCloudInstall.register()
+            isTurningOnYubiCloud = false
+            refreshYubiCloudState()
+
+            switch result {
+            case .success:
+                YubiCloud.warmIfSelected()
+            case .failure(let problem):
+                yubiCloudMessage = AppCopy.yubiCloudProblem(problem)
+            }
+        }
+    }
+
+    /// A `yubi://cloud-invite?code=…` link: the invite is checked with the relay,
+    /// saved, and Yubi Private Cloud chosen.
+    private func handleYubiCloudInvite(_ url: URL) {
+        selectedTab = .setup
+        selectedAIBackend = .yubiCloud
+
+        guard let code = YubiCloudInstall.inviteCode(in: url) else {
+            yubiCloudMessage = AppCopy.yubiCloudInviteInvalid
+            return
+        }
+
+        yubiCloudMessage = nil
+        Task {
+            switch await YubiCloudInstall.check(invite: code) {
+            case .valid:
+                YubiCloud.inviteCode = code
+                refreshYubiCloudState()
+                YubiCloud.warmIfSelected()
+            case .invalid:
+                yubiCloudMessage = AppCopy.yubiCloudInviteInvalid
+            case .unreachable:
+                yubiCloudMessage = AppCopy.yubiCloudProblem(.unreachable)
+            }
         }
     }
 
@@ -792,6 +917,23 @@ struct ContentView: View {
         }
 
         let route = url.host?.lowercased() ?? url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+
+        if route == "cloud-invite" {
+            handleYubiCloudInvite(url)
+            return
+        }
+
+        #if DEBUG
+        // yubi://cloud-dev?base=http://localhost:8787 points Yubi Private Cloud at a
+        // relay run on this Mac; yubi://cloud-dev puts it back.
+        if route == "cloud-dev" {
+            let base = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "base" })?.value
+            AIBackendSettings.sharedDefaults.set(base, forKey: YubiCloud.debugBaseURLKey)
+            return
+        }
+        #endif
+
         guard route.isEmpty || route == "analyze" || route == "analyze-clipboard" else {
             shortcutURLLogger.warning("Ignoring unsupported URL route: \(route, privacy: .public)")
             return
@@ -1445,6 +1587,8 @@ private enum AppCopy {
                 zhHant: "Apple 私有雲端運算",
                 ko: "Apple 프라이빗 클라우드 컴퓨트"
             )
+        case .yubiCloud:
+            return YubiCloud.displayName
         case .openAI:
             return "OpenAI"
         case .claudeOpus:
@@ -1471,6 +1615,14 @@ private enum AppCopy {
                 zhHant: "私密且免費，每日有用量上限",
                 ko: "비공개이며 무료, 일일 사용 한도 있음"
             )
+        case .yubiCloud:
+            return localized(
+                en: "private and free, works in the keyboard",
+                ja: "プライベートで無料、キーボードでも使えます",
+                zhHans: "私密且免费，键盘中也可使用",
+                zhHant: "私密且免費，鍵盤中也可使用",
+                ko: "비공개이며 무료, 키보드에서도 사용 가능"
+            )
         case .openAI:
             return localized(
                 en: "fast, lower cost",
@@ -1488,6 +1640,99 @@ private enum AppCopy {
                 ko: "빠름, 비용 높음"
             )
         }
+    }
+
+    static var yubiCloudExplanation: String {
+        localized(
+            en: "Your iPhone encrypts what you translate and sends it to a private hardware enclave run by Tinfoil. It's built so that neither Tinfoil nor Yubi's server can read it. Free, with a daily limit.",
+            ja: "翻訳する内容はiPhone上で暗号化され、Tinfoilが運用するプライベートなハードウェアエンクレーブに送信されます。TinfoilもYubiのサーバーも内容を読めない仕組みです。無料で、1日の上限があります。",
+            zhHans: "你的 iPhone 会加密要翻译的内容，并将其发送到由 Tinfoil 运行的私有硬件安全区。其设计使 Tinfoil 和 Yubi 的服务器都无法读取内容。免费，每日有用量上限。",
+            zhHant: "你的 iPhone 會加密要翻譯的內容，並將其傳送到由 Tinfoil 營運的私有硬體安全區。其設計讓 Tinfoil 和 Yubi 的伺服器都無法讀取內容。免費，每日有用量上限。",
+            ko: "iPhone이 번역할 내용을 암호화하여 Tinfoil이 운영하는 비공개 하드웨어 엔클레이브로 보냅니다. Tinfoil도 Yubi 서버도 내용을 읽을 수 없도록 설계되어 있습니다. 무료이며 일일 사용 한도가 있습니다."
+        )
+    }
+
+    static var yubiCloudTurnOn: String {
+        localized(
+            en: "Turn On Yubi Private Cloud",
+            ja: "Yubi Private Cloudをオンにする",
+            zhHans: "开启 Yubi Private Cloud",
+            zhHant: "開啟 Yubi Private Cloud",
+            ko: "Yubi Private Cloud 켜기"
+        )
+    }
+
+    static func yubiCloudOn(dailyLimit: Int?) -> String {
+        guard let dailyLimit else {
+            return localized(en: "On", ja: "オン", zhHans: "已开启", zhHant: "已開啟", ko: "켜짐")
+        }
+
+        return localized(
+            en: "On. Up to \(dailyLimit) requests a day.",
+            ja: "オン。1日\(dailyLimit)回まで利用できます。",
+            zhHans: "已开启。每天最多 \(dailyLimit) 次请求。",
+            zhHant: "已開啟。每天最多 \(dailyLimit) 次要求。",
+            ko: "켜짐. 하루 최대 \(dailyLimit)회 요청할 수 있습니다."
+        )
+    }
+
+    static var yubiCloudLimitReached: String {
+        localized(
+            en: "Today's limit is used up. Try again later or choose another backend.",
+            ja: "本日の上限に達しました。しばらくしてからもう一度試すか、別のバックエンドを選んでください。",
+            zhHans: "今天的用量已用完。请稍后再试，或选择其他后端。",
+            zhHant: "今天的用量已用完。請稍後再試，或選擇其他後端。",
+            ko: "오늘의 한도를 모두 사용했습니다. 나중에 다시 시도하거나 다른 백엔드를 선택하세요."
+        )
+    }
+
+    static var yubiCloudUnsupported: String {
+        localized(
+            en: "Yubi Private Cloud isn't available on this device.",
+            ja: "このデバイスではYubi Private Cloudを利用できません。",
+            zhHans: "此设备无法使用 Yubi Private Cloud。",
+            zhHant: "此裝置無法使用 Yubi Private Cloud。",
+            ko: "이 기기에서는 Yubi Private Cloud를 사용할 수 없습니다."
+        )
+    }
+
+    static func yubiCloudProblem(_ problem: YubiCloudInstall.Problem) -> String {
+        switch problem {
+        case .full:
+            return localized(
+                en: "Yubi Private Cloud is full right now. Try again later.",
+                ja: "Yubi Private Cloudは現在満員です。しばらくしてからもう一度お試しください。",
+                zhHans: "Yubi Private Cloud 目前名额已满，请稍后再试。",
+                zhHant: "Yubi Private Cloud 目前名額已滿，請稍後再試。",
+                ko: "Yubi Private Cloud가 현재 가득 찼습니다. 나중에 다시 시도하세요."
+            )
+        case .unreachable:
+            return localized(
+                en: "Couldn't reach Yubi Private Cloud. Check your connection and try again.",
+                ja: "Yubi Private Cloudに接続できませんでした。接続を確認して、もう一度お試しください。",
+                zhHans: "无法连接 Yubi Private Cloud。请检查网络连接后重试。",
+                zhHant: "無法連線到 Yubi Private Cloud。請檢查網路連線後再試一次。",
+                ko: "Yubi Private Cloud에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요."
+            )
+        case .unsupported, .revoked, .refused:
+            return localized(
+                en: "Yubi Private Cloud couldn't be turned on for this iPhone.",
+                ja: "このiPhoneではYubi Private Cloudをオンにできませんでした。",
+                zhHans: "无法在此 iPhone 上开启 Yubi Private Cloud。",
+                zhHant: "無法在此 iPhone 上開啟 Yubi Private Cloud。",
+                ko: "이 iPhone에서 Yubi Private Cloud를 켤 수 없습니다."
+            )
+        }
+    }
+
+    static var yubiCloudInviteInvalid: String {
+        localized(
+            en: "That invite doesn't work.",
+            ja: "この招待は使用できません。",
+            zhHans: "此邀请无法使用。",
+            zhHant: "此邀請無法使用。",
+            ko: "이 초대는 사용할 수 없습니다."
+        )
     }
 
     static var openAIAPIKeyPlaceholder: String {
@@ -2089,11 +2334,11 @@ private enum AppCopy {
 
     static var privacyBody: String {
         localized(
-            en: "Apple Private Cloud Compute runs on Apple's private servers with a daily limit. OpenAI and Claude send requests to the selected provider using your API key. Full Access lets the keyboard use that backend and save Text Edits history in Yubi.",
-            ja: "Apple Private Cloud ComputeはAppleのプライベートサーバー上で実行され、1日の上限があります。OpenAIとClaudeは、あなたのAPIキーを使って選択したプロバイダにリクエストを送信します。フルアクセスを許可すると、キーボードがそのバックエンドを使用し、テキスト編集履歴をYubiに保存できます。",
-            zhHans: "Apple 私有云计算在 Apple 的私有服务器上运行，每日有用量上限。OpenAI 和 Claude 会使用你的 API 密钥向所选提供商发送请求。完全访问权限可让键盘使用该后端并将文本编辑历史保存到 Yubi。",
-            zhHant: "Apple 私有雲端運算在 Apple 的私有伺服器上執行，每日有用量上限。OpenAI 和 Claude 會使用你的 API 金鑰向所選提供商傳送要求。完整取用權限可讓鍵盤使用該後端並將文字編輯記錄儲存到 Yubi。",
-            ko: "Apple 프라이빗 클라우드 컴퓨트는 Apple의 비공개 서버에서 실행되며 일일 사용 한도가 있습니다. OpenAI와 Claude는 사용자의 API 키로 선택한 제공업체에 요청을 보냅니다. 전체 접근 권한을 허용하면 키보드가 해당 백엔드를 사용하고 텍스트 편집 기록을 Yubi에 저장할 수 있습니다."
+            en: "Apple Private Cloud Compute runs on Apple's private servers with a daily limit. Yubi Private Cloud encrypts requests on your iPhone for a private enclave run by Tinfoil, with a daily limit. OpenAI and Claude send requests to the selected provider using your API key. Full Access lets the keyboard use that backend and save Text Edits history in Yubi.",
+            ja: "Apple Private Cloud ComputeはAppleのプライベートサーバー上で実行され、1日の上限があります。Yubi Private CloudはリクエストをiPhone上で暗号化し、Tinfoilが運用するプライベートなエンクレーブに送信します。こちらも1日の上限があります。OpenAIとClaudeは、あなたのAPIキーを使って選択したプロバイダにリクエストを送信します。フルアクセスを許可すると、キーボードがそのバックエンドを使用し、テキスト編集履歴をYubiに保存できます。",
+            zhHans: "Apple 私有云计算在 Apple 的私有服务器上运行，每日有用量上限。Yubi Private Cloud 会在你的 iPhone 上加密请求，并发送到由 Tinfoil 运行的私有安全区，每日有用量上限。OpenAI 和 Claude 会使用你的 API 密钥向所选提供商发送请求。完全访问权限可让键盘使用该后端并将文本编辑历史保存到 Yubi。",
+            zhHant: "Apple 私有雲端運算在 Apple 的私有伺服器上執行，每日有用量上限。Yubi Private Cloud 會在你的 iPhone 上加密要求，並傳送到由 Tinfoil 營運的私有安全區，每日有用量上限。OpenAI 和 Claude 會使用你的 API 金鑰向所選提供商傳送要求。完整取用權限可讓鍵盤使用該後端並將文字編輯記錄儲存到 Yubi。",
+            ko: "Apple 프라이빗 클라우드 컴퓨트는 Apple의 비공개 서버에서 실행되며 일일 사용 한도가 있습니다. Yubi Private Cloud는 iPhone에서 요청을 암호화하여 Tinfoil이 운영하는 비공개 엔클레이브로 보내며, 일일 사용 한도가 있습니다. OpenAI와 Claude는 사용자의 API 키로 선택한 제공업체에 요청을 보냅니다. 전체 접근 권한을 허용하면 키보드가 해당 백엔드를 사용하고 텍스트 편집 기록을 Yubi에 저장할 수 있습니다."
         )
     }
 

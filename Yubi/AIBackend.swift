@@ -17,6 +17,7 @@ private let aiBackendLogger = Logger(
 
 enum AIBackend: String, CaseIterable, Identifiable {
     case applePCC
+    case yubiCloud
     case openAI
     // Keeps its original raw value so existing saved selections still load.
     case claudeOpus = "claudeFable"
@@ -29,6 +30,8 @@ enum AIBackend: String, CaseIterable, Identifiable {
         switch self {
         case .applePCC:
             return "Apple Private Cloud Compute"
+        case .yubiCloud:
+            return YubiCloud.displayName
         case .openAI:
             return "OpenAI"
         case .claudeOpus:
@@ -40,6 +43,8 @@ enum AIBackend: String, CaseIterable, Identifiable {
         switch self {
         case .applePCC:
             return "private and free, with a daily limit"
+        case .yubiCloud:
+            return "private and free, works in the keyboard"
         case .openAI:
             return "fast, lower cost"
         case .claudeOpus:
@@ -51,7 +56,7 @@ enum AIBackend: String, CaseIterable, Identifiable {
         switch self {
         case .applePCC:
             return AIBackendClient.isPrivateCloudComputeSupported
-        case .openAI, .claudeOpus:
+        case .yubiCloud, .openAI, .claudeOpus:
             return true
         }
     }
@@ -85,14 +90,21 @@ enum AIBackendSettings {
         }
     }
 
+    /// With nothing chosen: OpenAI if its key was already entered, then Apple's where
+    /// it runs, then Claude if its key was entered, then the free backend.
     private static var defaultBackend: AIBackend {
         // OpenAI used to be the default and wasn't saved until the user picked another
         // backend, so an OpenAI key with no saved choice means they're already using OpenAI.
-        guard AIBackend.applePCC.isAvailable, openAIAPIKey.isEmpty else {
+        if !openAIAPIKey.isEmpty {
             return .openAI
         }
-
-        return .applePCC
+        if AIBackend.applePCC.isAvailable {
+            return .applePCC
+        }
+        if !claudeAPIKey.isEmpty {
+            return .claudeOpus
+        }
+        return .yubiCloud
     }
 
     static var openAIUltrafastEnabled: Bool {
@@ -130,12 +142,17 @@ enum AIBackendSettings {
         UserDefaults(suiteName: aiBackendAppGroupIdentifier) ?? .standard
     }
 
+    /// The defaults the app and the keyboard share.
+    static var sharedDefaults: UserDefaults {
+        userDefaults
+    }
+
     private static func removeLegacyAPIKey(forKey key: String) {
         userDefaults.removeObject(forKey: key)
     }
 }
 
-private enum AIBackendCredentialStore {
+enum AIBackendCredentialStore {
     private static let service = "com.justin.yubi.ai-backend"
     private static let accessGroupInfoKey = "YubiKeychainAccessGroup"
 
@@ -276,6 +293,16 @@ enum AIBackendClient {
         case .applePCC:
             // Screenshots reach PCC through Vision OCR + the text prompt instead.
             throw AIBackendError.modelUnavailable
+        case .yubiCloud:
+            status?("Preparing image for \(YubiCloud.displayName)...")
+            let image = try uploadImage(from: cgImage)
+            status?("\(YubiCloud.displayName) is analyzing the image...")
+            return try await yubiCloudResponse(
+                instructions: instructions,
+                prompt: prompt,
+                image: image,
+                partialResult: partialResult
+            )
         case .openAI:
             status?("Preparing image for OpenAI...")
             let image = try uploadImage(from: cgImage)
@@ -338,6 +365,14 @@ enum AIBackendClient {
             return try await privateCloudComputeTextResponse(
                 instructions: instructions,
                 prompt: prompt,
+                partialResult: partialResult
+            )
+        case .yubiCloud:
+            status?("\(YubiCloud.displayName) is analyzing the text...")
+            return try await yubiCloudResponse(
+                instructions: instructions,
+                prompt: prompt,
+                image: nil,
                 partialResult: partialResult
             )
         case .openAI:
@@ -419,6 +454,32 @@ enum AIBackendClient {
         #endif
 
         throw AIBackendError.privateCloudComputeUnavailable
+    }
+
+    private static func yubiCloudResponse(
+        instructions: String,
+        prompt: String,
+        image: UploadImage?,
+        partialResult: PartialResultHandler?
+    ) async throws -> String {
+        let content: Any
+        if let image {
+            content = [
+                ["type": "text", "text": prompt],
+                ["type": "image_url", "image_url": ["url": image.dataURL]]
+            ]
+        } else {
+            content = prompt
+        }
+
+        aiBackendLogger.info("Starting \(YubiCloud.displayName, privacy: .public) request")
+        let output = try await YubiCloud.chat(
+            instructions: instructions,
+            content: content,
+            partialResult: partialResult
+        )
+        aiBackendLogger.info("\(YubiCloud.displayName, privacy: .public) request completed; characters=\(output.count, privacy: .public)")
+        return try nonEmptyCleanedOutput(output)
     }
 
     private static func openAIResponse(
@@ -821,6 +882,9 @@ enum AIBackendError: Error, LocalizedError {
     case privateCloudComputeUnavailable
     case dailyLimitReached
     case capacityUnavailable(String)
+    case yubiCloudNotSetUp
+    case yubiCloudLimitReached
+    case yubiCloudUnavailable
     case requestFailed(String)
 
     var errorDescription: String? {
@@ -839,6 +903,12 @@ enum AIBackendError: Error, LocalizedError {
             return "Apple Private Cloud Compute is unavailable. It needs iOS 27, an Apple Intelligence device, and a network connection."
         case .dailyLimitReached:
             return "You've reached today's Apple Private Cloud Compute limit. Try again tomorrow or choose another backend."
+        case .yubiCloudNotSetUp:
+            return "\(YubiCloud.displayName) isn't turned on. Open Yubi and turn it on in Setup."
+        case .yubiCloudLimitReached:
+            return "You've reached today's \(YubiCloud.displayName) limit. Try again tomorrow or choose another backend."
+        case .yubiCloudUnavailable:
+            return "\(YubiCloud.displayName) couldn't be reached. Check your connection and try again."
         case .capacityUnavailable(let message), .requestFailed(let message):
             return message
         }
