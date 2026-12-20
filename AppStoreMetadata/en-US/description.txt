@@ -1,6 +1,6 @@
 Sasu (指す, “to point”) translates what’s on your iPhone’s screen, and what you write.
 
-Translate your screen. Press the Action Button, and Sasu takes a screenshot, says in one sentence what you’re looking at, and translates it. It works in any app: a message, a form, a menu in a photo, a screen in a game. The translation follows your iPhone’s language: English, Japanese, Chinese or Korean. Setup is a two-step Shortcut, and Sasu walks you through it. No Action Button? Run the Shortcut any way you like.
+Translate your screen. Press the Action Button, and Sasu takes a screenshot, says in one sentence what you’re looking at, and translates it. It works in any app: a message, a form, a menu in a photo, a screen in a game. The translation follows your iPhone’s language: English, Japanese, Chinese or Korean. Setup is a two-step Shortcut, and Sasu walks you through it. No Action Button? Use Back Tap to run the Shortcut.
 
 Translate what you write. Add the Sasu keyboard, write a message in any app, select it, and tap Translate Selection. The translation appears right where you wrote, with or without the original. Translate into Japanese, Korean, Chinese (Simplified), English, Tagalog, Spanish, French or German. For Japanese, choose polite or casual.
 
@@ -8,7 +8,7 @@ Private by design. Sasu Private Cloud is free, with a daily limit. Your iPhone e
 
 Also:
 • Your last 20 screen translations and last 50 text translations stay on your iPhone to look back at.
-• The keyboard types without Full Access. Full Access is only needed to translate.
+• The Sasu keyboard is for translating, not typing: write with your usual keyboard, then switch to Sasu. Translating needs Full Access.
 • In English, Japanese, Chinese and Korean.
 • Open source.
 
