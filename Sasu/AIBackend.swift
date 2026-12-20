@@ -535,6 +535,8 @@ enum AIBackendClient {
             "model": openAIModel,
             "service_tier": serviceTier,
             "stream": partialResult != nil,
+            // OpenAI keeps responses unless told not to; Sasu never asks for one again.
+            "store": false,
             "instructions": instructions,
             "reasoning": [
                 "effort": "medium"
