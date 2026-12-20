@@ -270,14 +270,14 @@ let voices = [
     "en": "m4hBEimiy2ffkQ0hHMVD", "ja": "gHBfNp2PWSyFgpPlzCOd", "ko": "n2fbxG88jqAoaVPUy3IG",
     "zh-Hans": "8RCmdqih4CKjJ7Bd3ZxT", "zh-Hant": "1AKkSX7KMPHIWuz76m0n",
 ]
-let speechModel = "eleven_multilingual_v2"
+let speechModel = "eleven_v4_turbo"
 /// Steadier than the default, and the same seed every time, so a voice says the same
 /// word the same way from one line to the next.
 let voiceStability = 0.75
 let voiceSimilarity = 0.75
 let speechSeed = 7
 /// How to spell "Sasu" for a voice; the cards keep "Sasu".
-let spokenSasu = ["en": "Sassoo", "ja": "サス", "ko": "사스", "zh-Hans": "Sasu", "zh-Hant": "Sasu"]
+let spokenSasu = ["en": "Sah-soo", "ja": "サス", "ko": "사스", "zh-Hans": "Sasu", "zh-Hant": "Sasu"]
 /// "Step 3", said aloud: the card's "of 6" only slows the voice down.
 let spokenStep: [String: (Int) -> String] = [
     "en": { "Step \($0)" }, "ja": { "ステップ\($0)" }, "ko": { "\($0)단계" },
@@ -756,7 +756,7 @@ func narrationClips(for guide: Guide) async throws -> [(url: URL, seconds: Doubl
         if step == guide.stepsInSasu, let playHint = spokenPlayHint[guide.language] { line += " " + playHint }
         // The Shortcut's English name stays English.
         let text = line
-            .replacingOccurrences(of: "Image with Sasu", with: "Image with Sassoo")
+            .replacingOccurrences(of: "Image with Sasu", with: "Image with Sah-soo")
             .replacingOccurrences(of: "Sasu", with: spokenSasu[guide.language] ?? "Sasu")
         let label = spokenStep[guide.language]?(step + 1) ?? "\(step + 1)"
         // A person's own recording of the line, "Step 2" included, is used as it is.
