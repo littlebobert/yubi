@@ -1,0 +1,87 @@
+{
+  "keyboard-guide-en" : [
+    0,
+    9,
+    19,
+    23,
+    40,
+    51
+  ],
+  "keyboard-guide-ja" : [
+    0,
+    9,
+    26,
+    31,
+    50,
+    65
+  ],
+  "keyboard-guide-ko" : [
+    0,
+    9,
+    22,
+    27,
+    44,
+    56
+  ],
+  "keyboard-guide-zh-Hans" : [
+    0,
+    9,
+    20,
+    24,
+    40,
+    50
+  ],
+  "keyboard-guide-zh-Hant" : [
+    0,
+    9,
+    20,
+    24,
+    41,
+    51
+  ],
+  "shortcut-guide-en" : [
+    0,
+    9,
+    24,
+    37,
+    44,
+    51,
+    62
+  ],
+  "shortcut-guide-ja" : [
+    0,
+    9,
+    32,
+    49,
+    58,
+    68,
+    80
+  ],
+  "shortcut-guide-ko" : [
+    0,
+    9,
+    27,
+    40,
+    48,
+    56,
+    67
+  ],
+  "shortcut-guide-zh-Hans" : [
+    0,
+    9,
+    25,
+    39,
+    47,
+    55,
+    65
+  ],
+  "shortcut-guide-zh-Hant" : [
+    0,
+    9,
+    24,
+    38,
+    45,
+    52,
+    62
+  ]
+}

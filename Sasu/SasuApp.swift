@@ -48,7 +48,8 @@ final class ResumeCoverController {
     }
 
     func show() {
-        guard coverWindow == nil else {
+        // A setup guide floats from the screen it's on, which has to stay uncovered.
+        guard coverWindow == nil, !SetupGuidePlayerView.isGuideOnScreen else {
             return
         }
 

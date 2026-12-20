@@ -12,6 +12,8 @@
 		01A000000000000000000003 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A000000000000000000013 /* KeyboardViewController.swift */; };
 		01A000000000000000000004 /* SasuKeyboard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 01A000000000000000000021 /* SasuKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		01B000000000000000000001 /* Generated/WordFrequencies.json in Resources */ = {isa = PBXBuildFile; fileRef = 01B000000000000000000011 /* Generated/WordFrequencies.json */; };
+		01F000000000000000000003 /* SetupGuideVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01F000000000000000000013 /* SetupGuideVideo.swift */; };
+		01F000000000000000000004 /* SetupGuide in Resources */ = {isa = PBXBuildFile; fileRef = 01F000000000000000000014 /* SetupGuide */; };
 		01C000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 01C000000000000000000011 /* Assets.xcassets */; };
 		01D000000000000000000001 /* ScreenshotAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000011 /* ScreenshotAnalysis.swift */; };
 		01D000000000000000000002 /* ScreenshotAnalysisIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000012 /* ScreenshotAnalysisIntent.swift */; };
@@ -64,6 +66,8 @@
 		01A000000000000000000017 /* SasuKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SasuKeyboard.entitlements; sourceTree = "<group>"; };
 		01A000000000000000000021 /* SasuKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SasuKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		01B000000000000000000011 /* Generated/WordFrequencies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Generated/WordFrequencies.json; sourceTree = "<group>"; };
+		01F000000000000000000013 /* SetupGuideVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupGuideVideo.swift; sourceTree = "<group>"; };
+		01F000000000000000000014 /* SetupGuide */ = {isa = PBXFileReference; lastKnownFileType = folder; path = SetupGuide; sourceTree = "<group>"; };
 		01C000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		01D000000000000000000011 /* ScreenshotAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAnalysis.swift; sourceTree = "<group>"; };
 		01D000000000000000000012 /* ScreenshotAnalysisIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAnalysisIntent.swift; sourceTree = "<group>"; };
@@ -117,6 +121,8 @@
 				01D000000000000000000015 /* AIBackend.swift */,
 				01E000000000000000000011 /* SasuCloud.swift */,
 				01E000000000000000000012 /* SasuCloudInstall.swift */,
+				01F000000000000000000013 /* SetupGuideVideo.swift */,
+				01F000000000000000000014 /* SetupGuide */,
 				01C000000000000000000011 /* Assets.xcassets */,
 				01A000000000000000000014 /* Info.plist */,
 				01A000000000000000000016 /* Sasu.entitlements */,
@@ -247,6 +253,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				01C000000000000000000001 /* Assets.xcassets in Resources */,
+				01F000000000000000000004 /* SetupGuide in Resources */,
 				01F000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -293,6 +300,7 @@
 				01D000000000000000000006 /* AIBackend.swift in Sources */,
 				01E000000000000000000001 /* SasuCloud.swift in Sources */,
 				01E000000000000000000003 /* SasuCloudInstall.swift in Sources */,
+				01F000000000000000000003 /* SetupGuideVideo.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

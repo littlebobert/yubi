@@ -88,7 +88,6 @@ struct ContentView: View {
     @State private var sharingIsAllowed = AIBackendSettings.isSharingAllowed(for: AIBackendSettings.selectedBackend)
     @State private var sharingPromptBackend: AIBackend?
     @State private var advancesOnboardingAfterSharingPrompt = false
-    @State private var didCopyShortcutPrompt = false
     @State private var shortcutStatusMessage: String?
     @State private var isAnalyzingShortcutText = false
     @State private var resumingAnalysisIDs: Set<UUID> = []
@@ -193,9 +192,21 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .active:
-                beginDestinationResolution()
                 refreshSasuCloud()
+                // Back from the app a setup guide follows people into: the same step,
+                // unless the Action Button brought them here.
+                if SetupGuidePlayerView.isGuideOnScreen {
+                    refreshAnalysisState()
+                    if analysisStatus.phase != .running {
+                        ResumeCoverController.shared.hide()
+                        return
+                    }
+                }
+                beginDestinationResolution()
             case .inactive, .background:
+                guard !SetupGuidePlayerView.isGuideOnScreen else {
+                    return
+                }
                 destinationResolutionTask?.cancel()
                 destinationResolutionTask = nil
                 isResolvingLaunchDestination = true
@@ -438,15 +449,21 @@ struct ContentView: View {
                     title: AppCopy.onboardingKeyboardTitle,
                     body: AppCopy.onboardingKeyboardBody
                 )
+                if let guide = SetupGuide.named("keyboard", language: AppCopy.guideLanguage) {
+                    SetupGuideCard(guide: guide, caption: AppCopy.keyboardGuideCaption)
+                }
                 setup
             }
         case .shortcut:
             VStack(alignment: .leading, spacing: 16) {
                 onboardingHeader(
                     title: AppCopy.onboardingShortcutTitle,
-                    body: AppCopy.onboardingShortcutBody(supportsSmartCreation: supportsShortcutSmartCreation)
+                    body: AppCopy.actionButtonBody
                 )
-                actionButtonSetup
+                if let guide = SetupGuide.named("shortcut", language: AppCopy.guideLanguage) {
+                    SetupGuideCard(guide: guide, caption: AppCopy.shortcutGuideCaption)
+                }
+                actionButtonSteps
             }
         case .done:
             VStack(alignment: .leading, spacing: 16) {
@@ -998,14 +1015,22 @@ struct ContentView: View {
             Label(AppCopy.actionButtonTitle, systemImage: "button.programmable")
                 .font(.title2.bold())
 
-            Text(AppCopy.actionButtonBody(supportsSmartCreation: supportsShortcutSmartCreation))
+            Text(AppCopy.actionButtonBody)
                 .foregroundStyle(.secondary)
 
-            Text(AppCopy.shortcutPrompt)
-                .font(.callout.monospaced())
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            actionButtonSteps
+        }
+    }
+
+    private var actionButtonSteps: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: addShortcut) {
+                Label(AppCopy.addShortcut, systemImage: "plus.square.on.square")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+            }
+            .buttonStyle(.borderedProminent)
 
             if isAnalyzingShortcutText {
                 Label(AppCopy.analyzingShortcutText, systemImage: "sparkles")
@@ -1017,28 +1042,14 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
             }
 
-            HStack(spacing: 12) {
-                Button(action: copyShortcutPrompt) {
-                    Label(didCopyShortcutPrompt ? AppCopy.copiedPrompt : AppCopy.copyShortcutPrompt, systemImage: "doc.on.doc")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-
-                Button(action: openShortcuts) {
-                    Label(AppCopy.openShortcuts, systemImage: "square.grid.2x2")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-            }
+            StepView(number: 1, text: AppCopy.stepAddShortcut)
+            StepView(number: 2, text: AppCopy.stepActionButton)
+            StepView(number: 3, text: AppCopy.stepChooseShortcut)
 
             Text(AppCopy.actionButtonFooter)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
-    }
-
-    private var supportsShortcutSmartCreation: Bool {
-        ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
     }
 
     private func openSettings() {
@@ -1049,23 +1060,14 @@ struct ContentView: View {
         UIApplication.shared.open(url)
     }
 
-    private func copyShortcutPrompt() {
-        UIPasteboard.general.string = AppCopy.shortcutPrompt
-        didCopyShortcutPrompt = true
-    }
-
-    private func openShortcuts() {
-        guard let shortcutsURL = URL(string: "shortcuts://create-shortcut"),
-              let appStoreURL = URL(string: "https://apps.apple.com/app/shortcuts/id1462947752")
-        else {
+    /// The ready-made Shortcut: Take Screenshot, then Analyze Image with Sasu. Shortcuts
+    /// opens the link to its Add Shortcut page.
+    private func addShortcut() {
+        guard let url = URL(string: "https://www.icloud.com/shortcuts/215f2d78e18f4104beb706c3af904a30") else {
             return
         }
 
-        UIApplication.shared.open(shortcutsURL) { didOpen in
-            if !didOpen {
-                UIApplication.shared.open(appStoreURL)
-            }
-        }
+        UIApplication.shared.open(url)
     }
 
     private func handleIncomingURL(_ url: URL) {
@@ -1610,10 +1612,6 @@ private enum AppCopy {
         )
     }
 
-    static func onboardingShortcutBody(supportsSmartCreation: Bool) -> String {
-        actionButtonBody(supportsSmartCreation: supportsSmartCreation)
-    }
-
     static var onboardingDoneTitle: String {
         localized(
             en: "You are ready",
@@ -2120,74 +2118,89 @@ private enum AppCopy {
         )
     }
 
-    static func actionButtonBody(supportsSmartCreation: Bool) -> String {
-        if supportsSmartCreation {
-            localized(
-                en: "On iOS 27 or later, use Shortcuts Smart Creation: paste the prompt below and let Shortcuts build the screenshot translation Shortcut for you.",
-                ja: "iOS 27以降では、ショートカットのSmart Creationを使います。下のプロンプトを貼り付けると、スクリーンショット翻訳のショートカットを自動で作成できます。",
-                zhHans: "在 iOS 27 或更高版本中，使用快捷指令的 Smart Creation：粘贴下方提示，让快捷指令为你创建截图翻译快捷指令。",
-                zhHant: "在 iOS 27 或以上版本中，使用捷徑的 Smart Creation：貼上下方提示，讓捷徑為你建立截圖翻譯捷徑。",
-                ko: "iOS 27 이상에서는 단축어 Smart Creation을 사용하세요. 아래 프롬프트를 붙여 넣으면 스크린샷 번역 단축어를 만들어 줍니다."
-            )
-        } else {
-            localized(
-                en: "Create the Shortcut manually: add Take Screenshot, then Analyze Image with Sasu, and assign that Shortcut to the Action Button.",
-                ja: "ショートカットを手動で作成します。「スクリーンショットを撮る」を追加し、次に「Sasuで画像を解析」を追加して、そのショートカットをアクションボタンに割り当てます。",
-                zhHans: "手动创建快捷指令：添加“截屏”，然后添加“用 Sasu 分析图像”，并将该快捷指令分配给操作按钮。",
-                zhHant: "手動建立捷徑：加入「截圖」，再加入「用 Sasu 分析影像」，並將該捷徑指定給動作按鈕。",
-                ko: "단축어를 직접 만드세요. ‘스크린샷 찍기’를 추가한 다음 ‘Sasu로 이미지 분석’을 추가하고, 그 단축어를 동작 버튼에 지정하세요."
-            )
-        }
-    }
-
-    static var shortcutPrompt: String {
+    static var actionButtonBody: String {
         localized(
-            en: "Take Screenshot -> Analyze Image with Sasu",
-            ja: "スクリーンショットを撮る -> Sasuで画像を解析",
-            zhHans: "截屏 -> 用 Sasu 分析图像",
-            zhHant: "截圖 -> 用 Sasu 分析影像",
-            ko: "스크린샷 찍기 -> Sasu로 이미지 분석"
+            en: "Add the Sasu Shortcut, then choose it for the Action Button. Press the button in any app, and Sasu translates the screen.",
+            ja: "Sasuのショートカットを追加し、アクションボタンに割り当てます。どのアプリでもボタンを押すだけで、Sasuが画面を翻訳します。",
+            zhHans: "添加 Sasu 快捷指令，然后将其设为操作按钮。在任何 App 中按下按钮，Sasu 就会翻译屏幕内容。",
+            zhHant: "加入 Sasu 捷徑，然後將其設為動作按鈕。在任何 App 中按下按鈕，Sasu 就會翻譯螢幕內容。",
+            ko: "Sasu 단축어를 추가한 다음 동작 버튼에 지정하세요. 어느 앱에서든 버튼을 누르면 Sasu가 화면을 번역합니다."
         )
     }
 
-    static var copyShortcutPrompt: String {
+    static var addShortcut: String {
         localized(
-            en: "Copy Prompt",
-            ja: "プロンプトをコピー",
-            zhHans: "复制提示",
-            zhHant: "複製提示",
-            ko: "프롬프트 복사"
+            en: "Add the Shortcut",
+            ja: "ショートカットを追加",
+            zhHans: "添加快捷指令",
+            zhHant: "加入捷徑",
+            ko: "단축어 추가"
         )
     }
 
-    static var copiedPrompt: String {
+    static var stepAddShortcut: String {
         localized(
-            en: "Copied",
-            ja: "コピー済み",
-            zhHans: "已复制",
-            zhHant: "已複製",
-            ko: "복사됨"
+            en: "Tap the button above, then tap Add Shortcut.",
+            ja: "上のボタンをタップし、「ショートカットを追加」をタップします。",
+            zhHans: "轻点上方按钮，然后轻点“添加快捷指令”。",
+            zhHant: "點一下上方按鈕，然後點一下「加入捷徑」。",
+            ko: "위 버튼을 탭한 다음 ‘단축어 추가’를 탭하세요."
         )
     }
 
-    static var openShortcuts: String {
+    static var stepActionButton: String {
         localized(
-            en: "Open Shortcuts",
-            ja: "ショートカットを開く",
-            zhHans: "打开快捷指令",
-            zhHant: "打開捷徑",
-            ko: "단축어 열기"
+            en: "Open Settings, tap Action Button, and swipe to Shortcut.",
+            ja: "「設定」を開いて「アクションボタン」をタップし、「ショートカット」までスワイプします。",
+            zhHans: "打开“设置”，轻点“操作按钮”，然后滑动到“快捷指令”。",
+            zhHant: "打開「設定」，點一下「動作按鈕」，然後滑到「捷徑」。",
+            ko: "설정을 열고 ‘동작 버튼’을 탭한 다음 ‘단축어’까지 쓸어 넘기세요."
+        )
+    }
+
+    static var stepChooseShortcut: String {
+        localized(
+            en: "Tap Choose a Shortcut, then Analyze Image with Sasu.",
+            ja: "「ショートカットを選択」をタップし、「Analyze Image with Sasu」を選びます。",
+            zhHans: "轻点“选取快捷指令”，然后选择“Analyze Image with Sasu”。",
+            zhHant: "點一下「選擇捷徑」，然後選擇「Analyze Image with Sasu」。",
+            ko: "‘단축어 선택’을 탭한 다음 ‘Analyze Image with Sasu’를 선택하세요."
         )
     }
 
     static var actionButtonFooter: String {
         localized(
-            en: "Pass the screenshot into Sasu's Image parameter. Sasu will extract text, summarize and translate it, then show the latest result here.",
-            ja: "スクリーンショットをSasuの「画像」パラメータに渡します。Sasuがテキストを抽出し、要約して翻訳し、最新の結果をここに表示します。",
-            zhHans: "将截图传入 Sasu 的“图像”参数。Sasu 会提取文本、总结并翻译，然后在此显示最新结果。",
-            zhHant: "將截圖傳入 Sasu 的「影像」參數。Sasu 會擷取文字、摘要並翻譯，然後在此顯示最新結果。",
-            ko: "스크린샷을 Sasu의 이미지 매개변수로 전달하세요. Sasu가 텍스트를 추출하고 요약 및 번역한 뒤 최신 결과를 여기에 표시합니다."
+            en: "No Action Button? In Settings, open Accessibility, Touch, then Back Tap, and choose the Shortcut for Double Tap or Triple Tap.",
+            ja: "アクションボタンがない場合は、「設定」で「アクセシビリティ」、「タッチ」、「背面タップ」の順に開き、「ダブルタップ」か「トリプルタップ」にこのショートカットを選びます。",
+            zhHans: "没有操作按钮？在“设置”中依次打开“无障碍”“触控”“轻点背面”，然后为“轻点两下”或“轻点三下”选择此快捷指令。",
+            zhHant: "沒有動作按鈕？在「設定」中依序打開「輔助使用」、「觸控」、「背面輕點」，然後為「點兩下」或「點三下」選擇此捷徑。",
+            ko: "동작 버튼이 없나요? 설정에서 손쉬운 사용, 터치, 뒷면 탭을 차례로 열고 ‘이중 탭’ 또는 ‘삼중 탭’에 이 단축어를 선택하세요."
         )
+    }
+
+    static var shortcutGuideCaption: String {
+        localized(
+            en: "This guide follows you into Shortcuts and Settings.",
+            ja: "このガイドは、ショートカットと設定の画面でも表示されます。",
+            zhHans: "此指南会随你进入“快捷指令”和“设置”。",
+            zhHant: "此指南會隨你進入「捷徑」和「設定」。",
+            ko: "이 가이드는 단축어와 설정 앱에서도 계속 표시됩니다."
+        )
+    }
+
+    static var keyboardGuideCaption: String {
+        localized(
+            en: "This guide follows you into Settings.",
+            ja: "このガイドは、設定の画面でも表示されます。",
+            zhHans: "此指南会随你进入“设置”。",
+            zhHant: "此指南會隨你進入「設定」。",
+            ko: "이 가이드는 설정 앱에서도 계속 표시됩니다."
+        )
+    }
+
+    /// Which language's setup guide videos match the text around them.
+    static var guideLanguage: String {
+        localized(en: "en", ja: "ja", zhHans: "zh-Hans", zhHant: "zh-Hant", ko: "ko")
     }
 
     static var analyzingShortcutText: String {

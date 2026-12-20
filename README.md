@@ -10,7 +10,7 @@ Sasu supports Sasu Private Cloud (the default), OpenAI, and Claude Opus 5.5 as A
 2. Set signing for both the `Sasu` app and `SasuKeyboard` extension targets.
 3. Build and run the `Sasu` app on an iPhone or simulator.
 4. In Sasu, choose an AI backend in Setup.
-5. For screenshot translation, create a Shortcut with `Take Screenshot` followed by `Analyze Image with Sasu`.
+5. For screenshot translation, tap Add the Shortcut in Setup and choose it for the Action Button. It takes a screenshot and passes it to `Analyze Image with Sasu`.
 6. For selected-text translation, enable `Sasu Keyboard` from Settings > General > Keyboard > Keyboards > Add New Keyboard.
 
 Full Access lets the keyboard extension use your selected AI backend and save Text Edits history in Sasu.
