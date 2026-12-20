@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the bundled word-frequency dictionary for YubiKeyboard.
+"""Generate the bundled word-frequency dictionary for SasuKeyboard.
 
 The preferred source is the Python `wordfreq` package. Install it locally with:
 

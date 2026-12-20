@@ -2,6 +2,8 @@
 
 Local **macOS / Xcode betas** are fine for development. App Store Connect rejects binaries built with beta toolchains, so TestFlight uploads run on a **stable Xcode** image in GitHub Actions (see `.github/workflows/testflight.yml`).
 
+The app is **Sasu**; it was first named Yubi, and its bundle IDs, App Group and provisioning profile names keep that name.
+
 Signing is **manual**: Apple Distribution `.p12` + two App Store provisioning profiles (app + keyboard). Automatic/cloud signing is not used on the runner.
 
 ## One-time Apple setup
@@ -53,7 +55,7 @@ base64 -i ~/Downloads/Yubi_Keyboard.mobileprovision | pbcopy
 
 1. Commit/push the workflow + project signing settings if you have not already.
 2. Actions → **TestFlight** → Run workflow  
-   Optional: `marketing_version`, `xcode_version` (must stay non-beta, and 27 or later: older Xcode compiles out Private Cloud Compute).
+   Optional: `marketing_version`, `xcode_version` (must stay non-beta).
 3. Or push a tag: `v1.0.1`.
 
 Build number is chosen automatically as:

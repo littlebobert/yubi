@@ -3,7 +3,7 @@ set -eu
 
 ROOT_DIR="${SRCROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 VENV_DIR="${ROOT_DIR}/.venv"
-OUTPUT_PATH="${ROOT_DIR}/YubiKeyboard/Generated/WordFrequencies.json"
+OUTPUT_PATH="${ROOT_DIR}/SasuKeyboard/Generated/WordFrequencies.json"
 LIMIT="${1:-30000}"
 
 if [ ! -x "${VENV_DIR}/bin/python" ]; then

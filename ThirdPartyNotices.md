@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-Yubi Private Cloud is built on these Swift packages, fetched by Swift Package Manager when Yubi is built. None of their source is kept in this repository.
+Sasu Private Cloud is built on these Swift packages, fetched by Swift Package Manager when Sasu is built. None of their source is kept in this repository.
 
-| Package | What Yubi uses it for | License |
+| Package | What Sasu uses it for | License |
 |---|---|---|
 | [tinfoil-swift](https://github.com/tinfoilsh/tinfoil-swift) | Verifies Tinfoil's enclave and seals requests to it | Apache 2.0 |
 | [tinfoil-go](https://github.com/tinfoilsh/tinfoil-go) | The attestation verifier, as the TinfoilGo binary framework inside tinfoil-swift | See its repository |

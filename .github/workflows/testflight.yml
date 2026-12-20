@@ -1,4 +1,4 @@
-# Build Yubi on a stable GitHub-hosted Xcode (not a beta) and upload to App Store Connect.
+# Build Sasu on a stable GitHub-hosted Xcode (not a beta) and upload to App Store Connect.
 # Local macOS/Xcode betas are fine for day-to-day work; TestFlight/App Store submission
 # requires a release SDK, which this workflow provides.
 #
@@ -16,7 +16,7 @@ on:
         type: string
         default: ""
       xcode_version:
-        description: "Stable Xcode version on the runner (e.g. 27.1). Must not be a beta or RC, and PCC needs 27 or later."
+        description: "Stable Xcode version on the runner (e.g. 27.1). Must not be a beta or RC."
         required: false
         type: string
         default: "27.1"
@@ -32,22 +32,22 @@ permissions:
   contents: read
 
 env:
-  PROJECT: Yubi.xcodeproj
-  SCHEME: Yubi
+  PROJECT: Sasu.xcodeproj
+  SCHEME: Sasu
   TEAM_ID: XDWKSAH7W3
   BUNDLE_ID: com.justin.yubi
   KEYBOARD_BUNDLE_ID: com.justin.yubi.keyboard
+  # The provisioning profiles keep the names they were made with, from when the app was named Yubi.
   PROFILE_NAME_APP: Yubi
   PROFILE_NAME_KEYBOARD: Yubi Keyboard
   DERIVED_DATA: ${{ github.workspace }}/build/DerivedData
-  ARCHIVE_PATH: ${{ github.workspace }}/build/Yubi.xcarchive
+  ARCHIVE_PATH: ${{ github.workspace }}/build/Sasu.xcarchive
   EXPORT_PATH: ${{ github.workspace }}/build/export
   EXPORT_OPTIONS: ${{ github.workspace }}/ci/ExportOptions.plist
 
 jobs:
   testflight:
     name: Archive and upload
-    # Private Cloud Compute needs the iOS 27 SDK (Swift 6.4); older Xcode silently compiles it out.
     runs-on: xcode-27
     timeout-minutes: 75
 
@@ -217,7 +217,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Yubi-${{ steps.version.outputs.marketing }}-${{ steps.version.outputs.build_number }}
+          name: Sasu-${{ steps.version.outputs.marketing }}-${{ steps.version.outputs.build_number }}
           path: |
             ${{ env.EXPORT_PATH }}/*.ipa
             build/archive.log

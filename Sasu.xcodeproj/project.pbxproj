@@ -1,0 +1,605 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01A000000000000000000001 /* SasuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A000000000000000000011 /* SasuApp.swift */; };
+		01A000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A000000000000000000012 /* ContentView.swift */; };
+		01A000000000000000000003 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A000000000000000000013 /* KeyboardViewController.swift */; };
+		01A000000000000000000004 /* SasuKeyboard.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 01A000000000000000000021 /* SasuKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		01B000000000000000000001 /* Generated/WordFrequencies.json in Resources */ = {isa = PBXBuildFile; fileRef = 01B000000000000000000011 /* Generated/WordFrequencies.json */; };
+		01C000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 01C000000000000000000011 /* Assets.xcassets */; };
+		01D000000000000000000001 /* ScreenshotAnalysis.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000011 /* ScreenshotAnalysis.swift */; };
+		01D000000000000000000002 /* ScreenshotAnalysisIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000012 /* ScreenshotAnalysisIntent.swift */; };
+		01D000000000000000000003 /* ScreenshotTextAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000013 /* ScreenshotTextAnalyzer.swift */; };
+		01D000000000000000000004 /* TextEditHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000014 /* TextEditHistory.swift */; };
+		01D000000000000000000005 /* TextEditHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000014 /* TextEditHistory.swift */; };
+		01D000000000000000000006 /* AIBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000015 /* AIBackend.swift */; };
+		01D000000000000000000007 /* AIBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D000000000000000000015 /* AIBackend.swift */; };
+		01E000000000000000000001 /* SasuCloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E000000000000000000011 /* SasuCloud.swift */; };
+		01E000000000000000000002 /* SasuCloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E000000000000000000011 /* SasuCloud.swift */; };
+		01E000000000000000000003 /* SasuCloudInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E000000000000000000012 /* SasuCloudInstall.swift */; };
+		01F000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 01F000000000000000000011 /* PrivacyInfo.xcprivacy */; };
+		01F000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 01F000000000000000000012 /* PrivacyInfo.xcprivacy */; };
+		01E000000000000000000021 /* Tinfoil in Frameworks */ = {isa = PBXBuildFile; productRef = 01E000000000000000000041 /* Tinfoil */; };
+		01E000000000000000000022 /* Tinfoil in Frameworks */ = {isa = PBXBuildFile; productRef = 01E000000000000000000042 /* Tinfoil */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		01A000000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 01A000000000000000000030 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 01A000000000000000000041;
+			remoteInfo = SasuKeyboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		01A000000000000000000006 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				01A000000000000000000004 /* SasuKeyboard.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		01A000000000000000000010 /* Sasu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sasu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		01A000000000000000000011 /* SasuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SasuApp.swift; sourceTree = "<group>"; };
+		01A000000000000000000012 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		01A000000000000000000013 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		01A000000000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		01A000000000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		01A000000000000000000016 /* Sasu.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Sasu.entitlements; sourceTree = "<group>"; };
+		01A000000000000000000017 /* SasuKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SasuKeyboard.entitlements; sourceTree = "<group>"; };
+		01A000000000000000000021 /* SasuKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SasuKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		01B000000000000000000011 /* Generated/WordFrequencies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Generated/WordFrequencies.json; sourceTree = "<group>"; };
+		01C000000000000000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		01D000000000000000000011 /* ScreenshotAnalysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAnalysis.swift; sourceTree = "<group>"; };
+		01D000000000000000000012 /* ScreenshotAnalysisIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotAnalysisIntent.swift; sourceTree = "<group>"; };
+		01D000000000000000000013 /* ScreenshotTextAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTextAnalyzer.swift; sourceTree = "<group>"; };
+		01D000000000000000000014 /* TextEditHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextEditHistory.swift; sourceTree = "<group>"; };
+		01D000000000000000000015 /* AIBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIBackend.swift; sourceTree = "<group>"; };
+		01E000000000000000000011 /* SasuCloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SasuCloud.swift; sourceTree = "<group>"; };
+		01E000000000000000000012 /* SasuCloudInstall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SasuCloudInstall.swift; sourceTree = "<group>"; };
+		01F000000000000000000011 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		01F000000000000000000012 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		01A000000000000000000022 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01E000000000000000000021 /* Tinfoil in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		01A000000000000000000023 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01E000000000000000000022 /* Tinfoil in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		01A000000000000000000024 = {
+			isa = PBXGroup;
+			children = (
+				01A000000000000000000025 /* Sasu */,
+				01A000000000000000000026 /* SasuKeyboard */,
+				01A000000000000000000027 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		01A000000000000000000025 /* Sasu */ = {
+			isa = PBXGroup;
+			children = (
+				01A000000000000000000011 /* SasuApp.swift */,
+				01A000000000000000000012 /* ContentView.swift */,
+				01D000000000000000000011 /* ScreenshotAnalysis.swift */,
+				01D000000000000000000013 /* ScreenshotTextAnalyzer.swift */,
+				01D000000000000000000012 /* ScreenshotAnalysisIntent.swift */,
+				01D000000000000000000014 /* TextEditHistory.swift */,
+				01D000000000000000000015 /* AIBackend.swift */,
+				01E000000000000000000011 /* SasuCloud.swift */,
+				01E000000000000000000012 /* SasuCloudInstall.swift */,
+				01C000000000000000000011 /* Assets.xcassets */,
+				01A000000000000000000014 /* Info.plist */,
+				01A000000000000000000016 /* Sasu.entitlements */,
+				01F000000000000000000011 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Sasu;
+			sourceTree = "<group>";
+		};
+		01A000000000000000000026 /* SasuKeyboard */ = {
+			isa = PBXGroup;
+			children = (
+				01A000000000000000000013 /* KeyboardViewController.swift */,
+				01A000000000000000000015 /* Info.plist */,
+				01A000000000000000000017 /* SasuKeyboard.entitlements */,
+				01F000000000000000000012 /* PrivacyInfo.xcprivacy */,
+				01B000000000000000000011 /* Generated/WordFrequencies.json */,
+			);
+			path = SasuKeyboard;
+			sourceTree = "<group>";
+		};
+		01A000000000000000000027 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				01A000000000000000000010 /* Sasu.app */,
+				01A000000000000000000021 /* SasuKeyboard.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		01A000000000000000000040 /* Sasu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 01A000000000000000000050 /* Build configuration list for PBXNativeTarget "Sasu" */;
+			buildPhases = (
+				01A000000000000000000060 /* Sources */,
+				01C000000000000000000020 /* Resources */,
+				01A000000000000000000022 /* Frameworks */,
+				01A000000000000000000006 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				01A000000000000000000007 /* PBXTargetDependency */,
+			);
+			name = Sasu;
+			packageProductDependencies = (
+				01E000000000000000000041 /* Tinfoil */,
+			);
+			productName = Sasu;
+			productReference = 01A000000000000000000010 /* Sasu.app */;
+			productType = "com.apple.product-type.application";
+		};
+		01A000000000000000000041 /* SasuKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 01A000000000000000000051 /* Build configuration list for PBXNativeTarget "SasuKeyboard" */;
+			buildPhases = (
+				01B000000000000000000021 /* Generate Word Frequencies */,
+				01A000000000000000000061 /* Sources */,
+				01B000000000000000000020 /* Resources */,
+				01A000000000000000000023 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SasuKeyboard;
+			packageProductDependencies = (
+				01E000000000000000000042 /* Tinfoil */,
+			);
+			productName = SasuKeyboard;
+			productReference = 01A000000000000000000021 /* SasuKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		01A000000000000000000030 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					01A000000000000000000040 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					01A000000000000000000041 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 01A000000000000000000052 /* Build configuration list for PBXProject "Sasu" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 01A000000000000000000024;
+			packageReferences = (
+				01E000000000000000000031 /* XCRemoteSwiftPackageReference "tinfoil-swift" */,
+			);
+			productRefGroup = 01A000000000000000000027 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				01A000000000000000000040 /* Sasu */,
+				01A000000000000000000041 /* SasuKeyboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		01B000000000000000000020 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01B000000000000000000001 /* Generated/WordFrequencies.json in Resources */,
+				01F000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		01C000000000000000000020 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01C000000000000000000001 /* Assets.xcassets in Resources */,
+				01F000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		01B000000000000000000021 /* Generate Word Frequencies */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Scripts/generate_word_frequencies.py",
+				"$(SRCROOT)/Scripts/generate_word_frequencies_for_xcode.sh",
+			);
+			name = "Generate Word Frequencies";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/SasuKeyboard/Generated/WordFrequencies.json",
+				"$(SRCROOT)/.venv",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Scripts/generate_word_frequencies_for_xcode.sh\" 30000\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		01A000000000000000000060 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01A000000000000000000001 /* SasuApp.swift in Sources */,
+				01A000000000000000000002 /* ContentView.swift in Sources */,
+				01D000000000000000000001 /* ScreenshotAnalysis.swift in Sources */,
+				01D000000000000000000003 /* ScreenshotTextAnalyzer.swift in Sources */,
+				01D000000000000000000002 /* ScreenshotAnalysisIntent.swift in Sources */,
+				01D000000000000000000004 /* TextEditHistory.swift in Sources */,
+				01D000000000000000000006 /* AIBackend.swift in Sources */,
+				01E000000000000000000001 /* SasuCloud.swift in Sources */,
+				01E000000000000000000003 /* SasuCloudInstall.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		01A000000000000000000061 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01A000000000000000000003 /* KeyboardViewController.swift in Sources */,
+				01D000000000000000000005 /* TextEditHistory.swift in Sources */,
+				01D000000000000000000007 /* AIBackend.swift in Sources */,
+				01E000000000000000000002 /* SasuCloud.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		01A000000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 01A000000000000000000041 /* SasuKeyboard */;
+			targetProxy = 01A000000000000000000005 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		01A000000000000000000070 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		01A000000000000000000071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		01A000000000000000000072 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Sasu/Sasu.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = XDWKSAH7W3;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sasu/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.justin.yubi;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		01A000000000000000000073 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Sasu/Sasu.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = XDWKSAH7W3;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sasu/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.justin.yubi;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = Yubi;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = Yubi;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		01A000000000000000000074 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SasuKeyboard/SasuKeyboard.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XDWKSAH7W3;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SasuKeyboard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.justin.yubi.keyboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		01A000000000000000000075 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SasuKeyboard/SasuKeyboard.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XDWKSAH7W3;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SasuKeyboard/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.justin.yubi.keyboard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "Yubi Keyboard";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Yubi Keyboard";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		01A000000000000000000050 /* Build configuration list for PBXNativeTarget "Sasu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01A000000000000000000072 /* Debug */,
+				01A000000000000000000073 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		01A000000000000000000051 /* Build configuration list for PBXNativeTarget "SasuKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01A000000000000000000074 /* Debug */,
+				01A000000000000000000075 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		01A000000000000000000052 /* Build configuration list for PBXProject "Sasu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01A000000000000000000070 /* Debug */,
+				01A000000000000000000071 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		01E000000000000000000031 /* XCRemoteSwiftPackageReference "tinfoil-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tinfoilsh/tinfoil-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = "0.9.0-rc.8";
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		01E000000000000000000041 /* Tinfoil */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 01E000000000000000000031 /* XCRemoteSwiftPackageReference "tinfoil-swift" */;
+			productName = Tinfoil;
+		};
+		01E000000000000000000042 /* Tinfoil */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 01E000000000000000000031 /* XCRemoteSwiftPackageReference "tinfoil-swift" */;
+			productName = Tinfoil;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 01A000000000000000000030 /* Project object */;
+}

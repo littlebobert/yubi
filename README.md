@@ -1,19 +1,19 @@
-# Yubi
+# Sasu
 
-Yubi is an iOS translation app for screenshots and selected text. It can analyze a screenshot from Shortcuts, summarize what is on screen, and translate the meaningful visible text. It also includes a lightweight keyboard extension for translating selected text in place.
+Sasu is an iOS translation app for screenshots and selected text. It can analyze a screenshot from Shortcuts, summarize what is on screen, and translate the meaningful visible text. It also includes a lightweight keyboard extension for translating selected text in place.
 
-Yubi supports Yubi Private Cloud (the default), Apple Private Cloud Compute (iOS 27+), OpenAI, and Claude Opus 5.5 as AI backends. Yubi Private Cloud seals requests on the iPhone for an enclave run by Tinfoil and is private and free with a daily limit; Apple Private Cloud Compute is private and free too, but lower in quality and unavailable in the keyboard; OpenAI and Claude use your own API key.
+Sasu supports Sasu Private Cloud (the default), OpenAI, and Claude Opus 5.5 as AI backends. Sasu Private Cloud seals requests on the iPhone for an enclave run by Tinfoil and is private and free with a daily limit; OpenAI and Claude use your own API key. Sasu asks in the app before it sends what you translate to any of them.
 
 ## Build And Run
 
-1. Open `Yubi.xcodeproj` in Xcode.
-2. Set signing for both the `Yubi` app and `YubiKeyboard` extension targets.
-3. Build and run the `Yubi` app on an iPhone or simulator.
-4. In Yubi, choose an AI backend in Setup.
-5. For screenshot translation, create a Shortcut with `Take Screenshot` followed by `Analyze Image with Yubi`.
-6. For selected-text translation, enable `Yubi Keyboard` from Settings > General > Keyboard > Keyboards > Add New Keyboard.
+1. Open `Sasu.xcodeproj` in Xcode.
+2. Set signing for both the `Sasu` app and `SasuKeyboard` extension targets.
+3. Build and run the `Sasu` app on an iPhone or simulator.
+4. In Sasu, choose an AI backend in Setup.
+5. For screenshot translation, create a Shortcut with `Take Screenshot` followed by `Analyze Image with Sasu`.
+6. For selected-text translation, enable `Sasu Keyboard` from Settings > General > Keyboard > Keyboards > Add New Keyboard.
 
-Full Access lets the keyboard extension use your selected AI backend and save Text Edits history in Yubi.
+Full Access lets the keyboard extension use your selected AI backend and save Text Edits history in Sasu.
 
 ## TestFlight
 
