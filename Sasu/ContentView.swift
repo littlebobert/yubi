@@ -226,9 +226,8 @@ struct ContentView: View {
             Color(uiColor: .systemBackground)
                 .ignoresSafeArea()
 
-            Text("Sasu")
-                .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(.primary)
+            SasuLaunchLoopView()
+                .frame(width: SasuLaunchLoop.side, height: SasuLaunchLoop.side)
         }
     }
 

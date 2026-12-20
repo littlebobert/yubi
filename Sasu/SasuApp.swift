@@ -64,16 +64,14 @@ final class ResumeCoverController {
         let rootViewController = UIViewController()
         rootViewController.view.backgroundColor = .systemBackground
 
-        let label = UILabel()
-        label.text = "Sasu"
-        label.font = .systemFont(ofSize: 34, weight: .bold)
-        label.textColor = .label
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        rootViewController.view.addSubview(label)
+        let loop = SasuLaunchLoop.makeView()
+        loop.translatesAutoresizingMaskIntoConstraints = false
+        rootViewController.view.addSubview(loop)
         NSLayoutConstraint.activate([
-            label.centerXAnchor.constraint(equalTo: rootViewController.view.centerXAnchor),
-            label.centerYAnchor.constraint(equalTo: rootViewController.view.centerYAnchor),
+            loop.centerXAnchor.constraint(equalTo: rootViewController.view.centerXAnchor),
+            loop.centerYAnchor.constraint(equalTo: rootViewController.view.centerYAnchor),
+            loop.widthAnchor.constraint(equalToConstant: SasuLaunchLoop.side),
+            loop.heightAnchor.constraint(equalToConstant: SasuLaunchLoop.side),
         ])
 
         window.rootViewController = rootViewController
