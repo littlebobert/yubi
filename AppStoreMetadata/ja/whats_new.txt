@@ -1,1 +1,1 @@
-最初のリリースです。
+Sasu Private CloudがTinfoilの最新SDKを使うようになりました。1月16日にTinfoilが新しいアテステーションへ移行した後も、そのまま使えます。
