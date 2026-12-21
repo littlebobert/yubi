@@ -1,1 +1,1 @@
-Sasu Private Cloud now uses Tinfoil’s latest SDK, so it keeps working when Tinfoil moves to its new attestation on January 16.
+Sasu Private Cloud now uses Tinfoil’s latest SDK.
